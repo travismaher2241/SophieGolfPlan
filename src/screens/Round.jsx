@@ -6,6 +6,7 @@ import { go } from '../App.jsx'
 import ShotHole from './ShotHole.jsx'
 import Scorecard from './Scorecard.jsx'
 import { shotStats } from '../lib/shots.js'
+import { KINDS, kindPatch } from './EditRound.jsx'
 
 const TEES = [
   { value: 'pathway', label: 'Pathway 1,234 m' },
@@ -39,7 +40,7 @@ function Setup({ onStart }) {
     if (card && card.holes.length === 18 && holes === 9) { list = which === 'back' ? card.holes.slice(9) : card.holes.slice(0, 9); n = 9 }
     const start = card && card.holes.length === 18 && holes === 9 && which === 'back' ? 9 : 0
     onStart({
-      mode, holesPlanned: n, tees, course, kind, firstHole: start + 1,
+      mode, holesPlanned: n, tees, course, firstHole: start + 1, ...kindPatch({}, kind),
       holes: Array.from({ length: n }, (_, i) => newHole(list?.[i]?.par ?? 4, list?.[i]?.metres ?? null)),
     })
   }
@@ -64,7 +65,8 @@ function Setup({ onStart }) {
         <h2>Which tees?</h2>
         <Segmented options={TEES} value={tees} onChange={setTees} wrap />
         <h2>What kind of round?</h2>
-        <Segmented options={[{ value: 'casual', label: 'Fun' }, { value: 'practice', label: 'Practice' }, { value: 'event', label: 'Tournament' }]} value={kind} onChange={setKind} />
+        <Segmented options={KINDS} value={kind} onChange={setKind} wrap />
+        {kind === 'uskids' && <p className="muted small">Goes straight onto the Tour tab when she finishes.</p>}
         <button type="button" className="btn btn-primary btn-xl" onClick={start}>
           Tee off! 🏌️‍♀️
         </button>
@@ -298,7 +300,12 @@ export default function Round() {
       <h1 className="page-title">Rounds</h1>
       <button type="button" className="btn btn-primary btn-xl" onClick={() => setShowSetup(true)}>⛳ Start a round</button>
       <p className="muted">Shot by shot: tap the club, the strike and where it finished, and the app counts the score. Or pick Quick score to tap just the score and putts. Works without signal and saves as you go.</p>
-      {recent.map((r) => <section className="card" key={r.id}><RoundSummary round={r} /></section>)}
+      {recent.map((r) => (
+        <section className="card" key={r.id}>
+          <RoundSummary round={r} />
+          <button type="button" className="btn btn-ghost btn-small" onClick={() => go(`rounds/${r.id}`)}>✏️ Edit this round</button>
+        </section>
+      ))}
       {recent.length > 0 && <button type="button" className="btn" onClick={() => go('progress')}>See all my progress ›</button>}
     </div>
   )

@@ -1,10 +1,31 @@
 // Tournament results (U.S. Kids Golf Local Tour) and Sophie's age division.
 import { roundTotals } from './stats.js'
+import { TOUR_RESULTS } from '../data/tourResults.js'
+
+export const TOUR_NAME = 'Melbourne Local Tour'
 
 const isEventRound = (e) => e.type === 'round' && e.kind === 'event' && e.status === 'done'
 // Only U.S. Kids Golf tour rounds count. Other competitions marked Tournament in the app stay out.
 export const isTournament = (e) => isEventRound(e) && Boolean(e.event?.tour)
 export const otherEvents = (entries) => entries.filter((e) => isEventRound(e) && !e.event?.tour)
+
+// The words that tell tour venues apart: "Keilor Public Golf Course" -> "keilor".
+const GENERIC = new Set(['golf', 'club', 'course', 'public', 'park', 'country', 'the', 'and', 'of', 'gc', 'links', 'sport', 'leisure'])
+const keyWords = (name = '') => name.toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter((w) => w && !GENERIC.has(w))
+const VENUE_KEYS = [...new Set(TOUR_RESULTS.map((e) => e.venue))].map(keyWords).filter((k) => k.length)
+export const atTourVenue = (course) => {
+  const words = keyWords(course)
+  return words.length > 0 && VENUE_KEYS.some((k) => words.includes(k[0]))
+}
+
+// Finished rounds from the last two months that may have been U.S. Kids events but
+// aren't on the Tour tab: marked Tournament, or played at a course the tour uses.
+export function maybeTour(entries, today = new Date()) {
+  const since = new Date(today.getTime() - 60 * 864e5).toISOString()
+  return entries.filter((e) => e.type === 'round' && e.status === 'done' && !isTournament(e) && !e.notTour
+    && (e.date || '') >= since && (isEventRound(e) || atTourVenue(e.course)))
+    .sort((a, b) => b.date.localeCompare(a.date))
+}
 
 export const tournaments = (entries) =>
   entries.filter(isTournament).sort((a, b) => a.date.localeCompare(b.date))
@@ -81,14 +102,14 @@ export const SPRING_2026 = [
     course: 'Settlers Run Golf & Country Club',
     date: '2026-11-08T12:00:00.000Z',
     holes: [], totalScore: 63, totalPar: 36, lengthM: 1740,
-    event: { tour: 'Melbourne Local Tour', field: [44, 49, 49, 49, 50, 51, 51, 58, 73].map((score) => ({ name: '', score })), notes: 'Tour debut on a tough, hazard-heavy layout.' },
+    event: { tour: TOUR_NAME, field: [44, 49, 49, 49, 50, 51, 51, 58, 73].map((score) => ({ name: '', score })), notes: 'Tour debut on a tough, hazard-heavy layout.' },
   },
   {
     ...base,
     course: 'Glen Waverley Golf Course',
     date: '2026-11-15T12:00:00.000Z',
     holes: [], totalScore: 59, totalPar: 36, lengthM: 1690,
-    event: { tour: 'Melbourne Local Tour', field: [38, 39, 40, 40, 44, 44, 44, 45].map((score) => ({ name: '', score })), notes: '4 shots better than her debut.' },
+    event: { tour: TOUR_NAME, field: [38, 39, 40, 40, 44, 44, 44, 45].map((score) => ({ name: '', score })), notes: '4 shots better than her debut.' },
   },
   {
     ...base,
@@ -96,7 +117,7 @@ export const SPRING_2026 = [
     date: '2026-11-22T12:00:00.000Z',
     holes: KEILOR_HOLES.map(([par, metres, score, putts]) => ({ par, metres, score, putts, tee: null, penalties: 0, sand: null, routine: null, shots: [] })),
     lengthM: 1715,
-    event: { tour: 'Melbourne Local Tour', field: [38, 41, 41, 45, 45, 45, 46, 56].map((score) => ({ name: '', score })), notes: 'Soft fairways, slow and bumpy greens. 17 putts and a green in regulation on the par-4 5th.' },
+    event: { tour: TOUR_NAME, field: [38, 41, 41, 45, 45, 45, 46, 56].map((score) => ({ name: '', score })), notes: 'Soft fairways, slow and bumpy greens. 17 putts and a green in regulation on the par-4 5th.' },
   },
 ]
 

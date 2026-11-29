@@ -2,6 +2,7 @@ import { useData } from '../lib/store.jsx'
 import { roundTotals } from '../lib/stats.js'
 import { ConfirmButton } from '../components/ui.jsx'
 import { go } from '../App.jsx'
+import EditRound from './EditRound.jsx'
 
 const day = (iso) => new Date(iso).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' })
 
@@ -11,8 +12,10 @@ export const looksEmpty = (r) => {
   return !t.score || t.holesPlayed < 3
 }
 
-export default function ManageRounds() {
+export default function ManageRounds({ editId }) {
   const { entries, deleteEntry } = useData()
+  const editing = editId && entries.find((e) => e.id === editId)
+  if (editing) return <EditRound round={editing} onDone={() => window.history.back()} />
   const rounds = entries.filter((e) => e.type === 'round').sort((a, b) => (b.date || '').localeCompare(a.date || ''))
   const empty = rounds.filter((r) => r.status !== 'live' && looksEmpty(r)) // never bulk-delete a round in progress
 
@@ -20,7 +23,7 @@ export default function ManageRounds() {
     <div className="stack">
       <button type="button" className="back" onClick={() => go('settings')}>‹ Settings</button>
       <h1 className="page-title">Manage rounds</h1>
-      <p className="muted small">For grown-ups. Delete rounds that shouldn’t count. A deleted round is gone for good, and it comes off her charts and stats.</p>
+      <p className="muted small">For grown-ups. Tap Edit to fix a score, the course, the date or the kind of round (like marking it U.S. Kids). Delete rounds that shouldn’t count. A deleted round is gone for good, and it comes off her charts and stats.</p>
 
       {empty.length > 0 && (
         <section className="card">
@@ -44,7 +47,10 @@ export default function ManageRounds() {
                   {r.status === 'live' ? ' · still playing' : ''}{r.event?.tour ? ' · U.S. Kids' : r.kind === 'event' ? ' · tournament' : ''}
                 </span>
               </div>
-              <ConfirmButton className="btn btn-ghost danger" onConfirm={() => deleteEntry(r.id)}>Delete</ConfirmButton>
+              <span className="tour-other-btns">
+                <button type="button" className="btn" onClick={() => go(`rounds/${r.id}`)}>Edit</button>
+                <ConfirmButton className="btn btn-ghost danger" onConfirm={() => deleteEntry(r.id)}>Delete</ConfirmButton>
+              </span>
             </div>
           )
         })}

@@ -54,7 +54,7 @@ export default function App() {
     case 'progress': screen = <Progress />; break
     case 'settings': screen = <Settings />; break
     case 'five': screen = <FiveMinutes />; break
-    case 'rounds': screen = <ManageRounds />; break
+    case 'rounds': screen = <ManageRounds editId={rest[0]} />; break
     case 'tour': screen = rest[0] === 'letter' ? <Letter /> : rest[0] === 'compare' ? <Compare /> : <Tournament />; break
     default: screen = <Home />
   }
