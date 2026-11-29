@@ -50,7 +50,7 @@ export default function Settings() {
       <section className="card">
         <h2>Rounds (for grown-ups)</h2>
         <p className="muted small">Delete test rounds or ones that shouldn’t count.</p>
-        <button type="button" className="btn" onClick={() => go('rounds')}>🗑️ Manage rounds</button>
+        <button type="button" className="btn" onClick={() => go('rounds')}>✏️ Edit or delete rounds</button>
       </section>
 
       <section className="card">
